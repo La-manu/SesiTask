@@ -1,98 +1,198 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { Image } from "react-native";
+import { router } from "expo-router";
+import { tasks } from "../data/tasks";
+import { Task } from "../types/Task";
 
-export default function HomeScreen() {
+export default function Home() {
+  const getCategoryStyle = (categoria: string) => {
+    switch (categoria) {
+      case "Prova":
+        return styles.prova;
+
+      case "Trabalho":
+        return styles.trabalho;
+
+      default:
+        return styles.atividade;
+    }
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+     <View style={styles.bannerContainer}>
+  <Image
+    source={{
+      uri: "https://www.sesisp.org.br/images/Sesi-SP.jpg",
+    }}
+    style={styles.banner}
+  />
+</View>
+      <View style={styles.header}>
+        <Text style={styles.title}>📚 Tarefas</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <Text style={styles.subtitle}>
+          Você possui {tasks.length} tarefas cadastradas
+        </Text>
+      </View>
+      
+      <FlatList
+        data={tasks}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          
+          paddingBottom: 80,
+        }}
+        renderItem={({ item }: { item: Task }) => (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={styles.card}
+            onPress={() =>
+              router.push(`/details/${item.id}`)
+            }
+          >
+            <View style={styles.cardTop}>
+              <Text style={styles.cardTitle}>
+                {item.titulo}
+              </Text>
+
+              <Text style={styles.arrow}>›</Text>
+            </View>
+
+            <Text style={styles.date}>
+              📅 {item.data}
+            </Text>
+
+            <View
+              style={[
+                styles.badge,
+                getCategoryStyle(item.categoria),
+              ]}
+            >
+              <Text style={styles.badgeText}>
+                {item.categoria}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#98cce8ff",
+    paddingHorizontal: 20,
+    paddingTop: 25,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  bannerContainer: {
+   
+  width: "35%",
+  height: 40,
+  borderRadius: 14,
+  overflow: "hidden",
+  marginBottom: 10,
+  alignSelf: "center", // 👈 isso aqui resolve
+  shadowColor: "#000",
+  shadowOpacity: 0.3,
+  shadowRadius: 10,
+  elevation: 6,
+
+},
+
+banner: {
+  width: "100%",
+  height: "100%",
+  resizeMode: "cover",
+},
+
+  header: {
+    marginBottom: 25,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  title: {
+    fontSize: 34,
+    fontWeight: "800",
+    color: "#1b2e4cff",
+  },
+
+  subtitle: {
+    fontSize: 15,
+    color: "#324667ff",
+    marginTop: 5,
+  },
+
+  card: {
+    backgroundColor: "#35638bff",
+    borderRadius: 25,
+    padding: 20,
+    marginBottom: 18,
+
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+
+  cardTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  cardTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    flex: 1,
+  },
+
+  arrow: {
+    fontSize: 28,
+    color: "#8B5CF6",
+    marginLeft: 10,
+  },
+
+  date: {
+    marginTop: 12,
+    color: "#CBD5E1",
+    fontSize: 15,
+  },
+
+  badge: {
+    alignSelf: "flex-start",
+    marginTop: 15,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 50,
+  },
+
+  badgeText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 12,
+  },
+
+  prova: {
+    backgroundColor: "#EF4444",
+  },
+
+  trabalho: {
+    backgroundColor: "#3B82F6",
+  },
+
+  atividade: {
+    backgroundColor: "#10B981",
   },
 });
